@@ -108,8 +108,10 @@ async function codeOublie(q){if(DEMO)throw new Error('Pas de code oublié en dé
   journal('Code oublié rendu : '+(q.n||[]).join(', ')+' ('+(q.c||'')+')');return 'Code affiché · '+(q.n||[]).join(', ')}
 async function deblocage(q){if(DEMO)throw new Error('Pas de déverrouillage en démo.');
   let raw;try{raw=await ouvrirBrut(q.p)}catch(e){throw new Error('Ce carnet a été chiffré pour un autre appareil prof (restaure ta sauvegarde).')}
-  const txt=await STQR.encoder({a:'SPE',v:1,t:'U',i:q.i,k:b64s(raw)});
-  setTimeout(()=>qrPlein('Déverrouillage · '+(q.n||[]).map(esc).join(' · '),'Sur la tablette : « Scanner la réponse du prof », puis le groupe choisit un nouveau code.',[txt]),300);
+  /* le prof donne aussi un nouveau code : le groupe scanne et son carnet s'ouvre, sans rien inventer */
+  const nc=String(1000+crypto.getRandomValues(new Uint16Array(1))[0]%9000);
+  const txt=await STQR.encoder({a:'SPE',v:1,t:'U',i:q.i,k:b64s(raw),nc});
+  setTimeout(()=>qrPlein('Déverrouillage · '+(q.n||[]).map(esc).join(' · '),`Nouveau code du groupe : <b style="font:900 40px ui-monospace,monospace;letter-spacing:.15em">${nc}</b><br>Sur le téléphone : « Scanner la réponse du prof ». Le carnet s’ouvre avec ce code.`,[txt]),300);
   journal('Carnet déverrouillé : '+(q.n||[]).join(', ')+' ('+(q.c||'')+')');return 'QR de déverrouillage affiché · '+(q.n||[]).join(', ')}
 async function importerFichiers(files){
   let ok=0;const err=[];
