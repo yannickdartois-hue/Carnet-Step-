@@ -47,9 +47,10 @@ const U=process.env.URL||'http://localhost:8830/';
  const K=await el.evaluate(async id=>{const g=ROOT.groupes[id];return STQR.encoder({a:'SPE',v:1,t:'K',c:g.classe,n:g.noms||[],i:id,p:g.pk})},id);
  const Uqr=await prof.evaluate(async t=>{let u=null;window.qrPlein=(a,b,parts)=>{u=parts[0]};await lireTexteQR(t);await new Promise(r=>setTimeout(r,500));return u},K);
  ok(/^SPE/.test(Uqr||''),'outil prof : QR de déverrouillage');
- await el.evaluate(async([id,t])=>{recevoirDeblocage(id,await STQR.decoder(t))},[id,Uqr]);await el.waitForTimeout(900);
- for(const c of ['4321','4321']){await el.fill('#code',c);await el.click('[data-act="codeok"]');await el.waitForTimeout(400)}
- ok(await el.evaluate(()=>!!G&&G.runners.length===2),'nouveau code choisi après déverrouillage');
+ const nc=await el.evaluate(async([id,t])=>{const o=await STQR.decoder(t);recevoirDeblocage(id,o);return o.nc},[id,Uqr]);await el.waitForTimeout(900);
+ ok(/^\d{4}$/.test(nc||''),'outil prof : nouveau code fourni dans le QR');
+ ok(await el.evaluate(()=>!!G&&G.runners.length===2),'carnet rouvert directement après déverrouillage');
+ ok(await el.evaluate(async([id,nc])=>{await verrouiller();await ouvrir(id,nc);return !!G},[id,nc]),'le nouveau code ouvre le carnet');
  /* 8. QR de reprise (prof) → tablette */
  const T=await prof.evaluate(async()=>{let u=null;window.qrPlein=(a,b,parts)=>{u=parts};await qrReprise(cleEleve('2nde 9','Léa MARTIN'));return u});
  await el.evaluate(()=>{G.runners[0].seances={};});const rep=await el.evaluate(async parts=>{let s='';if(parts.length>1){parts.forEach(p=>{s+=p.split('|').slice(3).join('|')})}else s=parts[0];return accueillir(await STQR.decoder(s))},T);
