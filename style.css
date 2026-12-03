@@ -381,3 +381,14 @@ header button.bseance .pt{position:absolute;right:-4px;top:-4px;width:14px;heigh
 .tour>span{font-size:16px}.tour b{font-size:17px}
 .tour-sw{background:#fff;color:#14181f;border:0;border-radius:12px;min-height:48px;padding:0 14px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;flex:1 1 auto;max-width:100%}
 .rep-bt{margin-top:12px;min-height:56px}.rep-ok{margin-top:10px;color:#15803d;font-weight:800}
+
+/* Charte (03/12/2026) : barre de progression compacte, commune aux applis élèves (une rangée de 36 px) */
+.sb2{--sb-act:#6d28d9;padding:6px 0 4px}
+.sbar2{display:flex;gap:3px;height:36px}
+.sb2-c{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;background:#fff;border:1.5px solid #c8cfd8;color:#5b6470;font-family:inherit;font-weight:800;font-size:15px;line-height:1;text-decoration:none;padding:0 4px;box-sizing:border-box;cursor:pointer;font-style:normal}
+.sb2-c.ok{background:#15803d;border-color:#15803d;color:#fff}
+.sb2-c.cur{flex:3.2 1 0;background:#12222b;border-color:#12222b;color:#fff;box-shadow:inset 0 0 0 2px var(--sb-act)}
+.sb2-n{opacity:.75;flex:none}.sb2-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:700}
+.sb2-mode{flex:none;min-width:44px;border-radius:8px;border:1.5px solid #c8cfd8;background:#f3f5f8;color:#1c2128;font-family:inherit;font-weight:700;font-size:15px;padding:0 6px;cursor:pointer}
+.sb2-fin{margin:4px 2px 0;font-size:15px;font-weight:700;color:#15803d}
+@media print{.sb2{display:none}}
