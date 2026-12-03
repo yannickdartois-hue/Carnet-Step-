@@ -49,6 +49,8 @@ function scanner(onCode,opts){
         dernier=r.data;dernierT=Date.now();
         try{
           const res=await onCode(r.data);
+          /* déc. 2026 : une partie d'un QR en plusieurs parties n'est pas un QR lu (orange, pas de compteur) */
+          if(typeof res==='string'&&res.startsWith('…')){message(res,null);msg.className='scan-msg att';timer=setTimeout(tic,160);return}
           n++;cpt.textContent=n+' lu'+(n>1?'s':'');
           message(res||'QR code lu.',true);
           if(opts.reste){const z=v.querySelector('.scan-manque');if(z)z.innerHTML=opts.reste()}

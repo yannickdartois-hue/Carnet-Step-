@@ -193,8 +193,12 @@ function morceaux(txt){if(txt.length<=QR_MAX)return [txt];const tag=Math.random(
   for(let i=0;i<n;i++)out.push('SPEP|'+tag+'|'+(i+1)+'/'+n+'|'+txt.slice(i*t,(i+1)*t));return out}
 let RQ={h:null},QRS=null;
 function svgQR(t){try{return STQR.svgQR(t)}catch(e){return '<p class="warn">Trop de données pour un QR : utilise l’envoi en ligne.</p>'}}
-function qrAnime(parts){if(RQ.h)clearInterval(RQ.h);RQ.h=null;let i=0;const z=$('#rqr');if(!z)return;z.innerHTML=svgQR(parts[0]);const n=$('#rqn');if(n)n.textContent=parts.length>1?'1 / '+parts.length+' · laisse le prof viser jusqu’au bip':'';
-  if(parts.length>1)RQ.h=setInterval(()=>{i=(i+1)%parts.length;const q=$('#rqr'),m=$('#rqn');if(!q){clearInterval(RQ.h);RQ.h=null;return}q.innerHTML=svgQR(parts[i]);if(m)m.textContent=(i+1)+' / '+parts.length+' · laisse le prof viser jusqu’au bip'},1100)}
+/* déc. 2026 : plus de défilement automatique — c'est l'élève qui passe au QR suivant quand la tablette du prof a bipé */
+function qrAnime(parts){if(RQ.h)clearInterval(RQ.h);RQ.h=null;let i=0;const n=parts.length,z=$('#rqr');if(!z)return;const info=$('#rqn');
+  const old=document.querySelector('.qrnav-m');if(old)old.remove();
+  if(n>1&&info){info.insertAdjacentHTML('afterend','<div class="rangee qrnav-m" style="justify-content:center;gap:8px;margin:8px 0"><button type="button" class="bt" data-qrm="-1" style="min-height:48px">◀ Précédent</button><button type="button" class="bt act" data-qrm="1" style="min-height:48px;font-weight:800">Suivant ▶</button></div>');document.querySelector('.qrnav-m').onclick=e=>{const b=e.target.closest('[data-qrm]');if(!b||b.disabled)return;e.stopPropagation();i=Math.max(0,Math.min(n-1,i+(+b.dataset.qrm)));peindre()}}
+  const peindre=()=>{const q=$('#rqr');if(!q)return;q.innerHTML=svgQR(parts[i]);const m=$('#rqn');if(m)m.textContent=n>1?'QR '+(i+1)+' sur '+n+(i<n-1?' : quand la tablette du prof a bipé, touche « Suivant ».':' : le dernier. Attends le grand signal de la tablette.'):'';const nv=document.querySelector('.qrnav-m');if(nv){nv.children[0].disabled=i===0;nv.children[1].disabled=i===n-1}};
+  peindre()}
 async function montrerQR(sids,k){
   /* un QR par binôme et par séance (les séances des deux élèves) ; si c'est trop long, un QR par élève */
   if(!QRS){QRS={sids,L:[]};for(const sid of sids){const F=fichiers([sid]);if(!F.length)continue;const o=F[0].o;

@@ -86,11 +86,17 @@ function importerAncien(raw){
   if(raw.startsWith('SP3')){const o=JSON.parse(raw.slice(3));let n=0;o.r.forEach(r=>Object.entries(r.se||{}).forEach(([sid,d])=>{run(o,r,sid,d);n++}));return 'ancien carnet · rattrapage : '+n+' séance(s)'}
   const o=JSON.parse(raw.slice(3));o.r.forEach(r=>run(o,r,o.s,r.d));return 'ancien carnet · '+SBY[o.s].n+' · '+o.r.map(r=>r.p).join(', ');
 }
-let PCH={tag:null,n:0,parts:{}};
+let PCH={tag:null,n:0,parts:{}},PCH_FINI=false;
+/* déc. 2026 (comme le demi-fond) : son débloqué au toucher (iPad), petit bip par partie, signal fort quand toutes les parties sont lues */
+let ACS=null;
+function sonPret(){try{ACS=ACS||new (window.AudioContext||window.webkitAudioContext)();if(ACS.state==='suspended')ACS.resume();const b=ACS.createBuffer(1,1,22050),s=ACS.createBufferSource();s.buffer=b;s.connect(ACS.destination);s.start(0)}catch(e){}}
+function ton(f,t0,d,v,type){const o=ACS.createOscillator(),g=ACS.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+0.01);g.gain.setValueAtTime(v,t0+d-0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);o.connect(g);g.connect(ACS.destination);o.start(t0);o.stop(t0+d+0.02)}
+function signalComplet(){try{sonPret();const t=ACS.currentTime+0.02;[[880,0],[1175,0.17],[1568,0.34],[1568,0.62]].forEach(([f,dt],i)=>ton(f,t+dt,i===3?0.45:0.15,0.8));navigator.vibrate&&navigator.vibrate([200,80,200,80,400])}catch(e){}}
+function signalPartie(){try{sonPret();ton(660,ACS.currentTime+0.02,0.09,0.35,'sine')}catch(e){}}
 async function lireTexteQR(t){t=String(t||'').trim();
   if(t.startsWith('SPEP|')||t.startsWith('SPP|')){const m=/^(SPEP|SPP)\|(\w+)\|(\d+)\/(\d+)\|([\s\S]*)$/.exec(t);if(!m)throw new Error('Morceau de QR illisible.');
     if(PCH.tag!==m[2])PCH={tag:m[2],n:+m[4],parts:{}};PCH.parts[+m[3]]=m[5];const got=Object.keys(PCH.parts).length;
-    if(got<PCH.n)return '… '+got+' / '+PCH.n+' morceaux';let s='';for(let i=1;i<=PCH.n;i++)s+=PCH.parts[i];PCH={tag:null,n:0,parts:{}};t=s}
+    if(got<PCH.n){signalPartie();const L=[];for(let i=1;i<=PCH.n;i++)L.push('QR '+i+'/'+PCH.n+(PCH.parts[i]!=null?' ✓':' : en attente'));return '… '+L.join(' · ')+'. Montrez le QR qui manque.'}let s='';for(let i=1;i<=PCH.n;i++)s+=PCH.parts[i];PCH={tag:null,n:0,parts:{}};t=s;PCH_FINI=true}
   if(/^SP[23]/.test(t))return importerAncien(/Ã|Â/.test(t)?decodeURIComponent(escape(t)):t);
   if(/^DF/.test(t))throw new Error('Ce QR vient de l’appli de demi-fond, pas du step.');
   const q=await STQR.decoder(t);if(q.t==='K')return deblocage(q);if(q.t==='Q')return codeOublie(q);
@@ -750,7 +756,7 @@ document.addEventListener('click',async ev=>{
     case 'sug':{const [f,x]=v.split('|');P.eleves[k][f]=String(x).replace('.',',');sauver();const y=window.scrollY;rendre();window.scrollTo(0,y);return}
     case 'sexe':P.eleves[k].sexe=v;break;
     case 'age':P.eleves[k].age=+v;break;
-    case 'scanner':{let n0=0;SCX=null;STQR.scanner(async t=>{const r=await lireTexteQR(t);if(!String(r).startsWith('…')){n0++;sauver();beep()}return String(r).startsWith('…')?r:'✓ '+r},
+    case 'scanner':{let n0=0;SCX=null;sonPret();STQR.scanner(async t=>{PCH_FINI=false;const r=await lireTexteQR(t);if(!String(r).startsWith('…')){n0++;sauver();if(PCH_FINI)signalComplet();else beep()}return String(r).startsWith('…')?r:(PCH_FINI?'✓ Tous les QR lus · ':'✓ ')+r},
       {continu:true,titre:'QR codes des élèves',aide:'Montre les QR un par un devant la caméra.',reste:resteScan,onClose:()=>{if(n0)journal(n0+' QR code'+(n0>1?'s':'')+' scanné'+(n0>1?'s':''));classeParDefaut();sauver();rendre();if(n0)proposerSauvegarde()}});return}
     case 'secours':return telechargerSecours(v);
     case 'migrer':return migrerProf();
