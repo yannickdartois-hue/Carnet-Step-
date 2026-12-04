@@ -25,7 +25,7 @@ publics:[
 </ul>`},
 {t:'Fin de séance : bilan et envoi (5 min)',html:`<ol>
 <li>Après le retour au calme, touche <span class="bouton">Fin de séance · 5 min</span> : chacun remplit son bilan (ce que le coach a vu, réussite, conseil, effort ressenti, décision pour la prochaine fois).</li>
-<li>Onglet <b>Envoyer</b> : <span class="bouton">Envoyer la séance en ligne</span> (fichiers déposés sur le Nuage du professeur) <b>ou</b> <span class="bouton">Montrer les QR codes</span> au professeur (un seul QR pour le binôme).</li>
+<li>Onglet <b>Envoyer</b> : <span class="bouton">☁️ Envoyer en ligne</span> (fichiers déposés sur le Nuage du professeur) <b>ou</b> <span class="bouton">▦ Montrer le QR au prof</span> (un seul QR pour le binôme).</li>
 </ol><p class="attention">Une séance pas encore envoyée est signalée par un <b>!</b> (bouton de séance, onglet Envoyer). Elle reste sur la tablette : envoyez-la au cours suivant.</p>`},
 {t:'Moi : zones, progression, badges',html:`<ul>
 <li><b>Mes zones</b> : FC max = 220 − âge (garçon) ou 226 − âge (fille). Si tu as déjà mesuré plus haut, c’est ta FC max observée qui compte.</li>
