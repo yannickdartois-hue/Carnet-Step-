@@ -319,18 +319,17 @@ function vChoix(){
   const Gs=Object.entries(ROOT.groupes).sort((a,b)=>(a[1].classe||'').localeCompare(b[1].classe||'','fr')||(b[1].vu||0)-(a[1].vu||0));
   const parC={};Gs.forEach(([id,g])=>(parC[g.classe||'Sans classe']=parC[g.classe||'Sans classe']||[]).push([id,g]));
   const C=Object.keys(ROOT.classes).sort();
-  return `<section class="intro"><h1>Ouvre le carnet de ton groupe</h1><p>Chaque groupe ouvre son carnet avec son code secret : ne le donne à personne.</p></section>
-  ${Gs.length?Object.entries(parC).map(([c,L])=>`<section class="card"><h3>${esc(c)}</h3><div class="grid">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;
-    return ` <button class="bincard ${ne?'nonenv':''}" data-act="choisir" data-v="${id}"><b>${g.noms&&g.noms.length?g.noms.map(esc).join(' · '):'Groupe à compléter'}</b><span class="muted small">${g.clair?'à protéger par un code':'🔒 code secret du groupe'}</span>${ne?`<span class="warn small">⚠ ${g.nonEnv.join(', ')} non envoyée${g.nonEnv.length>1?'s':''}</span>`:''}</button>`}).join('')}</div></section>`).join(''):'<p class="muted center">Aucun groupe sur cet appareil pour l’instant.</p>'}
+  /* v1.27 : accueil allégé — le groupe en premier, en grand et en couleur ; le reste replié ou en petit (le QR du jour se scanne dans la séance) */
+  const nouveau=`<button class="btn pri big full" data-act="nouveauqr">📷 Scanner le QR de la classe</button>
+    ${C.length?`<div class="seg" style="margin-top:10px">${C.map(c=>`<button class="chip" data-act="nouveau" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+    <details><summary class="small">Pas de QR ? Créer le groupe à la main</summary><div class="row wrap"><button class="btn" data-act="nouveaumain" data-v="S">Créer le groupe sans QR</button></div></details>`;
+  return `<section class="intro"><h1>${Gs.length?'Ton groupe':'Commencer'}</h1></section>
+  ${Gs.length?Object.entries(parC).map(([c,L])=>`<p class="etq">${esc(c)}</p><div class="acc-grp">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;
+    return `<button class="acc-g" data-act="choisir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${g.noms&&g.noms.length?g.noms.map(esc).join(' · '):'Groupe à compléter'}</span>${ne?`<span class="acc-ne">⚠ ${g.nonEnv.join(', ')} non envoyée${g.nonEnv.length>1?'s':''}</span>`:''}</button>`}).join('')}</div>`).join('')
+    +`<details class="card acc-nouveau"><summary>＋ Nouveau groupe</summary>${nouveau}</details>`
+  :`<section class="card"><h2 style="margin-top:0">＋ Nouveau groupe</h2>${nouveau}</section>`}
   ${ancien()?`<section class="card todo"><h3>Ancien carnet numérique</h3><p class="small">${ancien()} binôme${ancien()>1?'s':''} de l’ancienne appli trouvé${ancien()>1?'s':''} sur cette tablette. Reprenez-les ici : chaque binôme choisira ensuite son code secret.</p><button class="btn pri" data-act="migrer">Reprendre les binômes de l’ancien carnet</button></section>`:''}
-  <section class="card"><h3>Nouveau groupe</h3>
-    <button class="btn pri big full" data-act="nouveauqr">Scanner le QR de la classe</button>
-    ${C.length?`<p class="small muted">Ou une classe déjà enregistrée sur cet appareil :</p><div class="seg">${C.map(c=>`<button class="chip" data-act="nouveau" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
-    <details><summary class="small">Pas de QR ? Créer le groupe à la main</summary><p class="small muted">Le professeur affiche le QR de la classe au premier cours : il donne la liste des élèves et active l’envoi en ligne. Sans lui, seul l’envoi par QR code est possible.</p>
-      <div class="row wrap"><button class="btn" data-act="nouveaumain" data-v="S">Créer le groupe sans QR</button></div></details></section>
-  <section class="card demo-carte"><h3>Découvrir l’appli</h3><p class="small muted">Un groupe fictif déjà rempli, pour voir tous les écrans. Rien n’est enregistré ni envoyé.</p>
-    <div class="row wrap"><button class="btn" data-act="demo" data-v="S">Ouvrir la démo</button></div></section>
-  <p class="ver">Step · carnet élève<span data-ver data-pref=" ">${APP_VERSION?' '+APP_VERSION:''}</span>. Les données restent sur cette tablette : elles partent seulement quand votre groupe les envoie au professeur.</p>`;
+  <div class="acc-outils"><button class="btn" data-act="demo" data-v="S">👀 Démo</button></div>`;
 }
 /* ----- Groupe ----- */
 function vGroupe(){
@@ -530,7 +529,9 @@ return `<section class="card"><h3>Conseils</h3>${D.map(([t,x])=>`<details class=
 function chOuvrir(){V.tab='chrono'}
 
 /* Séance du jour (eps-code.js v2, commun) : la saisie ne s’ouvre qu’en cours, en scannant le QR du jour du professeur (2 h). Aucun code à taper. */
-if(window.EPSCode)EPSCode.eleve({app:'spe',qrApp:'SPE',scanner:v=>scannerQR(async o=>{await v(o);return recevoirClasse(o)},'QR du jour','Scanne le QR affiché par le professeur : la séance s’ouvre.','Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.'),
-  classe:()=>G&&G.classe||'',seance:()=>G?String(V.sid||''):'',seances:()=>G?sessOf(G.cy).map(s=>s.id):[],nom:s=>(SBY[s]||{n:s}).n,
+/* v1.27 : QR du jour obligatoire pour tous les groupes (cleObligatoire) ; un groupe sans classe, ou dont la classe est écrite autrement, prend celle du QR */
+function classeQR(o){if(!G||DEMO||!o||o.t!=='C'||!o.c||G.classe===o.c)return;const n=c=>String(c||'').toUpperCase().replace(/\s+/g,'');if(!G.classe||n(G.classe)===n(o.c)){G.classe=o.c;save()}}
+if(window.EPSCode)EPSCode.eleve({app:'spe',qrApp:'SPE',cleObligatoire:true,scanner:v=>scannerQR(async o=>{classeQR(o);await v(o);return recevoirClasse(o)},'QR du jour','Scanne le QR affiché par le professeur : la séance s’ouvre.','Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.'),
+  classe:()=>G?(G.classe||'—'):'',seance:()=>G?String(V.sid||''):'',seances:()=>G?sessOf(G.cy).map(s=>s.id):[],nom:s=>(SBY[s]||{n:s}).n,
   ouvrir:s=>{if(!G)return;V.sid=s;V.tab='seance';V.ri=0;V.cur=0;V.ph='piste';V.presOpen=false;G.jours=G.jours||{};G.jours[today()]=s;save();render()},
   actif:()=>!!G&&['seance','moi','chrono'].includes(V.tab),libreSel:'[data-tab],[data-ph],[data-ri],[data-sess],[data-cur],[data-calc]',libre:['calc','closem','qrnav'],demo:()=>DEMO});
