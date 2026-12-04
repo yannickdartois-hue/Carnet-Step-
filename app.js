@@ -315,6 +315,9 @@ function render(){
   document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');
   try{sbarTitres()}catch(e){}
 }
+/* Plusieurs groupes sur le même appareil : une couleur différente par groupe (toujours la même pour un groupe donné) */
+const COUL_G=["#6d28d9", "#0e7490", "#c2410c"];
+function coulG(id){const i=Object.keys(ROOT.groupes).sort().indexOf(id);return COUL_G[(i<0?0:i)%COUL_G.length]}
 function vChoix(){
   const Gs=Object.entries(ROOT.groupes).sort((a,b)=>(a[1].classe||'').localeCompare(b[1].classe||'','fr')||(b[1].vu||0)-(a[1].vu||0));
   const parC={};Gs.forEach(([id,g])=>(parC[g.classe||'Sans classe']=parC[g.classe||'Sans classe']||[]).push([id,g]));
@@ -325,7 +328,7 @@ function vChoix(){
     <details><summary class="small">Pas de QR ? Créer le groupe à la main</summary><div class="row wrap"><button class="btn" data-act="nouveaumain" data-v="S">Créer le groupe sans QR</button></div></details>`;
   return `<section class="intro"><h1>${Gs.length?'Ton groupe':'Commencer'}</h1></section>
   ${Gs.length?Object.entries(parC).map(([c,L])=>`<p class="etq">${esc(c)}</p><div class="acc-grp">${L.map(([id,g])=>{const ne=g.nonEnv&&g.nonEnv.length;
-    return `<button class="acc-g" data-act="choisir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${g.noms&&g.noms.length?g.noms.map(esc).join(' · '):'Groupe à compléter'}</span>${ne?`<span class="acc-ne">⚠ ${g.nonEnv.join(', ')} non envoyée${g.nonEnv.length>1?'s':''}</span>`:''}</button>`}).join('')}</div>`).join('')
+    return `<button class="acc-g" style="background:${coulG(id)}" data-act="choisir" data-v="${id}"><span class="acc-cad" aria-hidden="true">🔒</span><span class="acc-noms">${g.noms&&g.noms.length?g.noms.map(esc).join(' · '):'Groupe à compléter'}</span>${ne?`<span class="acc-ne">⚠ ${g.nonEnv.join(', ')} non envoyée${g.nonEnv.length>1?'s':''}</span>`:''}</button>`}).join('')}</div>`).join('')
     +`<details class="card acc-nouveau"><summary>＋ Nouveau groupe</summary>${nouveau}</details>`
   :`<section class="card"><h2 style="margin-top:0">＋ Nouveau groupe</h2>${nouveau}</section>`}
   ${ancien()?`<section class="card todo"><h3>Ancien carnet numérique</h3><p class="small">${ancien()} binôme${ancien()>1?'s':''} de l’ancienne appli trouvé${ancien()>1?'s':''} sur cette tablette. Reprenez-les ici : chaque binôme choisira ensuite son code secret.</p><button class="btn pri" data-act="migrer">Reprendre les binômes de l’ancien carnet</button></section>`:''}
