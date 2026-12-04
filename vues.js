@@ -96,7 +96,7 @@ function sessView(){
   ${stepsBar(s,d)}${blocs.map(B=>stepWrap(withHelp(blockView(B,s,run,d),B[0],B,s),B,s,d)).join('')}
   ${stepWrap(withHelp(bilanView(s,run,d,t,n),'bilan',[],s),['bilan'],s,d)}${barreTour(true)}`+qrBtn;
   return head+phases+`<div class="coachline ${co.need?'warn':''}"><span>Coach : <b>${co.n?esc(co.n):'à choisir'}</b>${co.rep?` <span class="tag">remplaçant · ${esc(WHY_TXT[co.why]||'')}</span>`:''}</span>
-   <button class="btn sm danger" data-act="chcoach">⚠ ${co.rep?'Modifier le coach':'Changer de coach (exceptionnel)'}</button></div>
+   <button class="lnk small" data-act="chcoach">${co.rep?'Modifier le coach':'changer de coach'}</button></div>
   ${co.need?'<p class="warn small center">Ton coach habituel est absent : choisis un coach remplaçant avant de commencer.</p>':''}
   ${d.ad?`<section class="card thin adapt"><p><b>Pratique adaptée</b> (avis médical, genou, dos, reprise) : step sans réhausse ou au sol, aucun saut, filière B. Tolérance de 6 pulsations autour de la zone.</p></section>`:''}
   ${repCard(s,run,d)}
@@ -155,7 +155,7 @@ function barreTour(bas){const i=iSuiv();if(i<0)return '';const b=curBin(),ri=V.r
   return `<div class="tour mini t${'abc'[ri]||'a'}${bas?' bas':''}"><span>✏️ Saisies de <b>${esc(b.runners[ri].prenom)}</b></span><button type="button" class="tour-sw" data-tourn="${i}">Passer aux saisies de ${esc(b.runners[i].prenom)} ▶</button></div>`}
 function repCoches(wc){const i=iSuiv();if(i<0||!wc.length)return '';const b=curBin(),p=b.runners[i],dd=sd(p,V.sid),pw=dd.wc||[];
   if(wc.every(x=>pw.includes(x)))return `<p class="small rep-ok">✓ ${esc(p.prenom)} a les mêmes coches que toi.</p>`;
-  return `<button type="button" class="btn pri full rep-bt" data-act="repEch" data-v="${i}">📋 Reporter mes ${wc.length} coche${wc.length>1?'s':''} à ${esc(p.prenom)}</button><p class="small muted">Une seule touche si ${esc(p.prenom)} a fait le même échauffement. Il pourra encore décocher.</p>`}
+  return `<button type="button" class="btn pri full rep-bt" data-act="repEch" data-v="${i}">📋 Reporter mes ${wc.length} coche${wc.length>1?'s':''} à ${esc(p.prenom)}</button>`}
 const who=w=>`<span class="who">${w==='C'?'⏱ coach pendant':w==='R'?'✎ pratiquant':'⏱ coach · ✎ pratiquant'}</span>`;
 const sbOpt=o=>esc(JSON.stringify({mn:o.min,mx:o.max,s0:o.start}));
 /* nombre : − [case] + ; la case reste modifiable au clavier */
@@ -212,7 +212,7 @@ function blockView(b,s,run,d){
      <label>Un ressenti ${txt('ch.a1',d,'ex. en B je tiens sans m’arrêter')}</label><label>Un chiffre ${txt('ch.a2',d,'ex. 2 mesures sur 3 dans la zone A')}</label><label>Un projet ${txt('ch.a3',d,'ex. préparer le cross')}</label>
      <p class="small"><b>Ma répartition AFL2 / AFL3</b></p>${segv('ch.rep',d,[['6/2','6 / 2'],['4/4','4 / 4'],['2/6','2 / 6']])}</section>`;
   if(ty==='warm'){const wc=d.wc||[];const nb=[].concat(...WARM_EX).filter(x=>wc.includes(x[0])).length;
-    return `<section class="card"><h3>Mon échauffement ${who('C')}</h3><p class="muted small">${s.eval?'Seul, sans fiche : le coach coche ce que tu fais.':'Le coach coche ce que tu fais.'}</p>
+    return `<section class="card"><h3>Mon échauffement ${who('C')}</h3>${s.eval?'<p class="muted small">Seul, sans fiche : le coach coche ce que tu fais.</p>':''}
      ${WARM_EX.map((L,p)=>`<p class="small"><b>${['Phase 1 · au sol','Phase 2 · sur le step','Phase 3 · les 3 blocs en version basse','Phase 4 · ma filière'][p]}</b></p><div class="seg wc">${L.map(x=>`<button class="chip sm ${wc.includes(x[0])?'on':''}" data-tog="wc" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`).join('')}
      <div class="outs">${out('Critères',nb+' / 9 '+(nb>=7?'✓ prêt':nb>=5?'· refais la phase manquante':''),'hi')}</div>${repCoches(wc)}</section>`}
   if(ty==='perso')return `<section class="card"><h3>Ma version personnelle des blocs ${who('R')}</h3>${f?`<p class="small">Filière ${esc(FIL[f].nom)} : ${FIL[f].prio} d’abord.</p>`:'<p class="warn small">Choisis d’abord ta filière (S4).</p>'}
