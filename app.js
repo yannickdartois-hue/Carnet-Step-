@@ -286,9 +286,10 @@ function migrer(){const o=ancienDB();if(!o)return;let n=0;
   ROOT.migre=Date.now();ecrireRoot();render();toast(n+' binôme'+(n>1?'s':'')+' repris : touchez le vôtre et choisissez un code.')}
 
 /* ---------- Pictos des onglets ---------- */
+/* 04/12/2026 : onglet Envoyer identique dans toutes les applis élèves (📤) */
 const TI={seance:SV('<rect x="3" y="15" width="18" height="4" rx="1.5"/><path d="M6 19v2M18 19v2"/><circle cx="13" cy="5" r="2"/><path d="M12 8l-2 4 3 3M10 12l-3 1"/>'),
  moi:SV('<path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/>'),chrono:SV('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M19 6l1.5-1.5"/>'),
- envoi:SV('<path d="M4 12l16-8-6 16-3-7-7-1z"/>'),groupe:SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.1-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.7.2 4.4 2.3 5 5"/>')};
+ envoi:'<i class="ti-emoji" aria-hidden="true">📤</i>',groupe:SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.1-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.7.2 4.4 2.3 5 5"/>')};
 
 /* ---------- Affichage ---------- */
 function render(){

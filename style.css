@@ -402,3 +402,4 @@ header button.bseance .pt{position:absolute;right:-4px;top:-4px;width:14px;heigh
 .acc-nouveau[open]>summary{margin-bottom:10px}
 .acc-outils{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}.acc-outils .btn{min-height:44px;font-size:16px;padding:8px 14px}
 .etq{font-weight:800;margin:12px 0 6px}
+#onglets .ti-emoji{font-style:normal;font-size:22px;line-height:24px;height:24px;display:block}
