@@ -403,3 +403,11 @@ header button.bseance .pt{position:absolute;right:-4px;top:-4px;width:14px;heigh
 .acc-outils{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}.acc-outils .btn{min-height:44px;font-size:16px;padding:8px 14px}
 .etq{font-weight:800;margin:12px 0 6px}
 #onglets .ti-emoji{font-style:normal;font-size:22px;line-height:24px;height:24px;display:block}
+
+/* v1.32 · présence et coach sur une ligne repliée */
+.presline.pres1{display:block;padding:0}
+.presline.pres1 summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:6px 16px;cursor:pointer;list-style:none}
+.presline.pres1 summary::-webkit-details-marker{display:none}
+.pres1-f{font-size:22px;color:#5b6470;transition:transform .15s}
+.presline.pres1[open] .pres1-f{transform:rotate(90deg)}
+.pres1-b{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px}

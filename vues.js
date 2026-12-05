@@ -72,6 +72,9 @@ function coachOf(b,ri,sid){const d=sd(b.runners[ri],sid);if(d.cx&&d.cx.n)return 
   for(let k=1;k<n;k++){const p=b.runners[(ri+k)%n];const pd=p.seances&&p.seances[sid];if(!(pd&&pd.st==='abs'))return {n:p.prenom,full:p.full,rep:false,auto:k>1}}
   return {n:'',rep:false,need:true}}
 const prenoms=b=>{const L=b.runners.map(r=>esc(r.prenom));return L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L[L.length-1]};
+function presUne(b,sid,co){const ads=b.runners.filter(r=>(r.seances&&r.seances[sid]||{}).ad).map(r=>esc(r.prenom));
+  return `<details class="presline pres1"><summary><span>✓ <b>${prenoms(b)}</b> ${b.runners.length>1?'présents':'présent(e)'}${ads.length?` · <b>${ads.join(' et ')}</b> adapté`:''} · coach : <b>${esc(co.n)}</b></span><span class="pres1-f" aria-hidden="true">›</span></summary>
+   <div class="pres1-b"><button class="chip sm" data-act="presopen">Absent, blessé, adapté ?</button><button class="chip sm" data-act="chcoach">Changer de coach</button></div></details>`}
 function presView(b,sid){
   const sts=b.runners.map(r=>(r.seances&&r.seances[sid]||{}).st||'');
   const ads=b.runners.filter(r=>(r.seances&&r.seances[sid]||{}).ad).map(r=>esc(r.prenom));
@@ -95,8 +98,10 @@ function sessView(){
   if(ph==='fin')return head+phases+`<section class="card thin">${AV_BILAN[s.id]?'<p class="qbilan">'+esc(AV_BILAN[s.id])+'</p>':''}<p class="small"><b>Après le retour au calme, 5 minutes :</b> chacun remplit son bilan, puis le binôme envoie la séance.</p></section>
   ${stepsBar(s,d)}${blocs.map(B=>stepWrap(withHelp(blockView(B,s,run,d),B[0],B,s),B,s,d)).join('')}
   ${stepWrap(withHelp(bilanView(s,run,d,t,n),'bilan',[],s),['bilan'],s,d)}${barreTour(true)}`+qrBtn;
-  return head+phases+`<div class="coachline ${co.need?'warn':''}"><span>Coach : <b>${co.n?esc(co.n):'à choisir'}</b>${co.rep?` <span class="tag">remplaçant · ${esc(WHY_TXT[co.why]||'')}</span>`:''}</span>
-   <button class="lnk small" data-act="chcoach">${co.rep?'Modifier le coach':'changer de coach'}</button></div>
+  /* v1.32 : présence et coach sur une seule ligne repliée quand tout est normal */
+  const pres1=!V.presOpen&&b.runners.length>1&&b.runners.every(r=>!((r.seances&&r.seances[s.id]||{}).st))&&!co.need&&!co.rep&&co.n;
+  return (pres1?head.replace(presView(b,s.id),presUne(b,s.id,co))+phases:head+phases+`<div class="coachline ${co.need?'warn':''}"><span>Coach : <b>${co.n?esc(co.n):'à choisir'}</b>${co.rep?` <span class="tag">remplaçant · ${esc(WHY_TXT[co.why]||'')}</span>`:''}</span>
+   <button class="lnk small" data-act="chcoach">${co.rep?'Modifier le coach':'changer de coach'}</button></div>`)+`
   ${co.need?'<p class="warn small center">Ton coach habituel est absent : choisis un coach remplaçant avant de commencer.</p>':''}
   ${d.ad?`<section class="card thin adapt"><p><b>Pratique adaptée</b> (avis médical, genou, dos, reprise) : step sans réhausse ou au sol, aucun saut, filière B. Tolérance de 6 pulsations autour de la zone.</p></section>`:''}
   ${repCard(s,run,d)}
