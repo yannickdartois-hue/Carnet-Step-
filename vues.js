@@ -157,7 +157,7 @@ const okb=ok=>ok==null?'':ok?'<span class="ok">✓ tenu</span>':'<span class="ko
 function iSuiv(){const b=curBin();if(!b||b.runners.length<2)return -1;const ri=V.ri||0,n=b.runners.length;
   for(let k=1;k<n;k++){const i=(ri+k)%n,p=b.runners[i],pd=p.seances&&p.seances[V.sid];if(!(pd&&pd.st==='abs'))return i}return -1}
 function barreTour(bas){const i=iSuiv();if(i<0)return '';const b=curBin(),ri=V.ri||0;
-  return `<div class="tour mini t${'abc'[ri]||'a'}${bas?' bas':''}"><span>✏️ Saisies de <b>${esc(b.runners[ri].prenom)}</b></span><button type="button" class="tour-sw" data-tourn="${i}">Passer aux saisies de ${esc(b.runners[i].prenom)} ▶</button></div>`}
+  return `<div class="tour mini t${'abc'[ri]||'a'}${bas?' bas':''}"><span>✏️ Saisies de <b>${esc(b.runners[ri].prenom)}</b></span><button type="button" class="tour-sw" data-tourn="${i}" aria-label="Passer aux saisies de ${esc(b.runners[i].prenom)}">Passer à ${esc(b.runners[i].prenom)} ▶</button></div>`}
 function repCoches(wc){const i=iSuiv();if(i<0||!wc.length)return '';const b=curBin(),p=b.runners[i],dd=sd(p,V.sid),pw=dd.wc||[];
   if(wc.every(x=>pw.includes(x)))return `<p class="small rep-ok">✓ ${esc(p.prenom)} a les mêmes coches que toi.</p>`;
   return `<button type="button" class="btn pri full rep-bt" data-act="repEch" data-v="${i}">📋 Reporter mes ${wc.length} coche${wc.length>1?'s':''} à ${esc(p.prenom)}</button>`}

@@ -418,3 +418,7 @@ details.goal2 summary::-webkit-details-marker{display:none}details.goal2 p{margi
 .rpe2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0 4px}
 .rpe2 .rBt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:4px 2px;border:2px solid;border-radius:12px;background:#fff;font:inherit;cursor:pointer}
 .rpe2 .rBt b{font-weight:900;font-size:19px;line-height:1}.rpe2 .rBt.on{box-shadow:0 0 0 3px #12222b}
+/* bande « Saisies de … · Passer à … ▶ » sur une seule ligne, comme en musculation */
+html body .tour{flex-wrap:nowrap}html body .tour .tour-sw{flex:0 0 auto}
+/* v1.35 · « Mes repères du jour » sur deux colonnes */
+.card.obj .objl{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
