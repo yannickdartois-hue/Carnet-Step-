@@ -85,7 +85,7 @@ function presView(b,sid){
 function sessView(){
   const b=curBin(),s=SBY[V.sid],ri=V.ri||0,run=b.runners[ri],d=sd(run,s.id);
   const [t,n]=tenus(s.id,d,run);const co=coachOf(b,ri,s.id);
-  const head=`<section class="lanehead sess s"><span class="ln">${s.n}</span><div><b>${esc(s.t)}</b><span><strong>Je réussis si</strong> ${esc(s.goal)}</span></div></section>${presView(b,s.id)}
+  const head=`<section class="lanehead sess s"><span class="ln">${s.n}</span><div><b>${esc(s.t)}</b><details class="goal2"><summary>🎯 Je réussis si…</summary><p>${esc(s.goal)}</p></details></div></section>${presView(b,s.id)}
   <div class="seg big">${b.runners.map((r,i)=>{const st=(r.seances&&r.seances[s.id]||{}).st;return `<button class="chip ${i===ri?'on':''}" data-ri="${i}">${esc(r.prenom)} ${st?'('+ST_TXT[st]+')':'pratique'}</button>`}).join('')}</div>`;
   const ph=V.ph==='fin'?'fin':'piste';
   const qrBtn='<button class="btn pri big full" data-act="finseance">Envoyer la séance au prof</button>';

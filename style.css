@@ -411,3 +411,6 @@ header button.bseance .pt{position:absolute;right:-4px;top:-4px;width:14px;heigh
 .pres1-f{font-size:22px;color:#5b6470;transition:transform .15s}
 .presline.pres1[open] .pres1-f{transform:rotate(90deg)}
 .pres1-b{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px}
+/* v1.33 · « Je réussis si » replié (toucher pour le lire), comme en demi-fond */
+details.goal2{margin-top:4px}details.goal2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;color:var(--muted,#5b6470);list-style:none}
+details.goal2 summary::-webkit-details-marker{display:none}details.goal2 p{margin:2px 0 4px;font-size:15px}
