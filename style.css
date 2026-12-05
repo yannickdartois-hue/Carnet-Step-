@@ -414,3 +414,7 @@ header button.bseance .pt{position:absolute;right:-4px;top:-4px;width:14px;heigh
 /* v1.33 · « Je réussis si » replié (toucher pour le lire), comme en demi-fond */
 details.goal2{margin-top:4px}details.goal2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;color:var(--muted,#5b6470);list-style:none}
 details.goal2 summary::-webkit-details-marker{display:none}details.goal2 p{margin:2px 0 4px;font-size:15px}
+/* v1.34 · effort du bilan en visages (6 par ligne) */
+.rpe2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.rpe2 .rBt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:4px 2px;border:2px solid;border-radius:12px;background:#fff;font:inherit;cursor:pointer}
+.rpe2 .rBt b{font-weight:900;font-size:19px;line-height:1}.rpe2 .rBt.on{box-shadow:0 0 0 3px #12222b}

@@ -277,13 +277,17 @@ function bilanView(s,run,d,t,n){
    ${sg.length?`<p class="small"><b>💡 Idées de conseils</b> <span class="muted">(d’après les mesures · touche pour ajouter)</span></p><div class="sugg">${sg.map(x=>`<button class="chip sg ${con.includes(x)?'on':''}" data-sugg="${esc(x)}">＋ ${esc(x)}</button>`).join('')}</div>`:''}
    <p class="small"><b>✎ Le conseil de mon coach m’a aidé</b></p>${segv('bl.aide',d,[['1','oui'],['0','non']])}
    <p class="small"><b>✎ Effort ressenti sur la séance</b> <span class="muted">(0 repos … 10 maximal)</span></p>
-   <div class="rpe">${[0,1,2,3,4,5,6,7,8,9,10].map(k=>`<button class="chip sm r${k} ${String(getPath(d,'bl.rpe'))===String(k)?'on':''}" data-set="bl.rpe" data-v="${k}">${k}</button>`).join('')}</div>
-   <p class="small rpel">${getPath(d,'bl.rpe')!=null&&getPath(d,'bl.rpe')!==''?RPE_TXT[+getPath(d,'bl.rpe')]:'Touche le chiffre qui correspond à ton effort.'}</p>
+   <div class="rpe2" role="group" aria-label="Effort ressenti de 0 à 10">${[0,1,2,3,4,5,6,7,8,9,10].map(k=>{const on=String(getPath(d,'bl.rpe'))===String(k),c=RPE2_C[k];return `<button class="rBt${on?' on':''}" data-set="bl.rpe" data-v="${k}" aria-pressed="${on}" aria-label="${k} : ${esc(RPE_TXT[k]||'')}" style="${on?`background:${c};color:#fff;border-color:${c}`:`color:${c};border-color:${c}`}">${rpeVisage2(k)}<b>${k}</b></button>`}).join('')}</div>
+   <p class="small rpel">${getPath(d,'bl.rpe')!=null&&getPath(d,'bl.rpe')!==''?RPE_TXT[+getPath(d,'bl.rpe')]:'Touche le visage qui correspond à ton effort.'}</p>
    <div class="row wrap"><label>✎ Durée de pratique (min) ${stp('bl.du',d,{step:5,min:10,max:90,start:55})}</label>${out('Charge de la séance',chargeOf(d)!=null?chargeOf(d)+' UA':'–')}</div>
    <div class="outs">${out('Réussites aujourd’hui',n?t+' / '+n:'–','hi')}${isDefi(s.id)?(()=>{const sc=scoreSeance(s.id,d,run);return out('Points défis du jour',sc.tot+' (Juste Pouls '+sc.jp+(sc.ci?' · cible '+sc.ci:'')+')')})():''}</div>
    ${i>=3?`<p class="small"><b>✎ Ma décision pour la prochaine fois</b></p><div class="seg">${Object.entries(DEC_TXT).map(([k,v])=>`<button class="chip sm ${getPath(d,'bl.dc')===k?'on':''}" data-set="bl.dc" data-v="${k}">${v}</button>`).join('')}</div>`:''}
    <label>✎ La prochaine fois, je… ${txt('bl.nx',d)}</label></section>`;
 }
+/* v1.34 : effort en visages du vert au rouge, comme en demi-fond et en musculation (0 à 10 gardé : la charge de séance en dépend) */
+const RPE2_C=['#14532d','#166534','#15803d','#4d7c0f','#6b6a0a','#a16207','#b45309','#c2410c','#b91c1c','#991b1b','#7f1d1d'];
+const RPE2_B=['M8 14 Q12 19 16 14','M8 14 Q12 19 16 14','M8.5 14.5 Q12 17 15.5 14.5','M8.5 14.5 Q12 17 15.5 14.5','M8.5 15 L15.5 15','M8.5 15 L15.5 15','M8 16 L10 14.5 L12 16 L14 14.5 L16 16','M8 16 L10 14.5 L12 16 L14 14.5 L16 16','M8 17 Q12 13 16 17','M8 17 Q12 13 16 17','M8 17 Q12 13 16 17'];
+const rpeVisage2=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="${RPE2_B[k]}"/></svg>`;
 /* ---------- mes zones & progression ---------- */
 function zonesView(){const b=curBin();
   return `<section class="card"><h2>Mes zones</h2><p class="muted small">Karvonen : zone = FC de repos + FC de réserve × %. FC max = 220 − âge (garçon) ou 226 − âge (fille) : c’est une estimation, qui se trompe d’environ 10 pulsations. Si tu as déjà mesuré plus haut, c’est ta FC max observée qui est retenue. Ton ressenti et le test de la parole restent tes repères.</p>
