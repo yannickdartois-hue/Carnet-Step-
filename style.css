@@ -422,6 +422,7 @@ details.goal2 summary::-webkit-details-marker{display:none}details.goal2 p{margi
 html body .tour{flex-wrap:nowrap}html body .tour .tour-sw{flex:0 0 auto}
 /* v1.35 · « Mes repères du jour » sur deux colonnes */
 .card.obj .objl{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card.obj .objl li span{min-width:0}
 
 /* bouton de séance lisible : piste plus grande + « S5 » + « Changer ▾ » ; bande orange quand on regarde une autre séance */
 html body header button.bseance.eps-se{flex-direction:column;justify-content:center;gap:2px;height:auto;min-height:60px;padding:4px 8px 5px;font-style:normal}
