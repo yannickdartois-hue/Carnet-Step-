@@ -255,7 +255,10 @@ function scannerQR(onObj,titre,aide,errDec){let P={tag:null,n:0,parts:{}},fin=nu
 }
 function recevoirClasse(o){
   if(o.t!=='C')throw new Error('Ce n’est pas le QR de la classe.');
-  const cfg={classe:o.c,cy:'S',eleves:o.l||[],sexes:o.x||[],ages:o.g||[],lien:o.u||'',k:o.k||''};
+  /* 11/12/2026 : QR du cours léger (leg, sans liste ni lien ni clé) → on garde ce que le téléphone connaît déjà */
+  const lg=!!o.leg,av=lg?(ROOT.classes[o.c]||(G&&G.classe===o.c&&G.cfg)||{}):{};
+  const cfg={classe:o.c,cy:'S',eleves:o.l||av.eleves||[],sexes:o.x||av.sexes||[],ages:o.g||av.ages||[],lien:o.u!=null?o.u:(av.lien||''),k:o.k||av.k||''};
+  if(lg&&!cfg.eleves.length&&(!G||(G.runners.length&&G.classe&&G.classe!==o.c)))throw new Error('Ce QR ouvre la séance du jour. Pour créer ton groupe sur ce téléphone, demande au professeur le « QR d’inscription » (avec la liste de la classe).');
   if(window.EPSCode)EPSCode.memoriserCle(o.c,o.cc);
   if(window.EPSCode&&EPSCode.appliquerJour&&o.cj)EPSCode.appliquerJour(o.c,o.cj); // QR du jour : ouvre la séance sans taper le code
   ROOT.classes[o.c]=cfg;ecrireRoot();       /* les autres groupes de la classe recevront la nouvelle liste à leur ouverture */
@@ -356,7 +359,7 @@ function vGroupe(){
     return `<select id="ge${i}" class="in sel"><option value="">${i===2?'— (si vous êtes 3) —':'— Choisir —'}</option>${hors?`<option selected>${esc(r.full)}</option>`:''}${C.eleves.filter(n=>!pris.has(norm(n))||(r&&norm(n)===norm(r.full))).map(n=>`<option${r&&norm(n)===norm(r.full)?' selected':''}>${esc(n)}</option>`).join('')}</select>`};
   const lig=(r,i)=>`<fieldset><legend>Élève ${'ABC'[i]}${i===2?' (exceptionnel)':''}</legend>${C?choix(r,i):`<div class="row wrap"><label>Prénom<input class="in" id="gp${i}" value="${esc(r?r.prenom:'')}" autocomplete="off"></label><label>NOM<input class="in" id="gn${i}" value="${esc(r?r.nom:'')}" autocomplete="off"></label></div>`}${sx(i,r)}</fieldset>`;
   return `<section class="card"><h2>Mon groupe · ${CYC[b.cy].label}</h2>
-   ${C?`<p class="small"><b>Classe ${esc(C.classe)}</b> <span class="muted">· liste reçue du professeur (${C.eleves.length} élèves)</span></p>`:`<label>Classe<input class="in" id="gcl" value="${esc(b.classe)}" placeholder="${b.cy==='T'?'ex. Tle 2':'ex. 2nde 3'}" autocomplete="off"></label>`}
+   ${C?`<p class="small"><b>Classe ${esc(C.classe)}</b> <span class="muted">· liste reçue du professeur (${C.eleves.length} élèves)</span></p>`:`<input type="hidden" id="gcl" value="${esc(b.classe)}"><p class="small muted">La classe n’est plus à taper : elle arrive avec le QR du professeur.</p>`}
    ${L.map(lig).join('')}
    ${n3?'<p class="muted small">Trinôme exceptionnel (élève seul ou partenaire blessé) : A coache B, B coache C, C coache A.</p>':'<p class="small"><button class="lnk" data-act="trois">+ Ajouter un 3e élève (exceptionnel : élève seul ou partenaire blessé)</button></p>'}
    <p class="muted small">L’âge sert à calculer la FC max et les zones. Un élève pratique, l’autre coache (il mesure la FC à l’oxymètre et remplit les cases), puis vous changez.</p>
@@ -493,7 +496,7 @@ function validerGroupe(){
     const ag=(document.querySelector('#ga'+i+' .on')||{dataset:{}}).dataset.v||'';if(!ag)return toast('L’âge de chaque élève (il sert à calculer la FC max).');rs.push({full:full.trim(),sexe:sx,age:+ag})}
   if(!rs.length)return toast('Choisis au moins un élève.');if(rs.length===1&&!V.seul){V.seul=true;return toast('Un seul élève : il lui faudra un coach remplaçant à chaque séance. Touche encore « Enregistrer » pour confirmer.')}
   if(new Set(rs.map(r=>norm(r.full))).size<rs.length)return toast('Le même élève est choisi deux fois.');
-  if(!C){const cl=($('#gcl').value||'').trim();if(!cl)return toast('Écris le nom de la classe.');b.classe=cl}
+  if(!C){const cl=($('#gcl').value||'').trim();b.classe=cl}   /* 11/12/2026 : classe vide permise : le 1er QR du cours la donne */
   const old=b.runners;const parti=old.filter(o=>!rs.some(r=>norm(r.full)===norm(o.full))&&Object.values(o.seances||{}).some(hasData));
   if(parti.length&&!confirm(parti.map(o=>o.prenom).join(', ')+' a des séances sur cette tablette. Pour qu’il les garde, utilise plutôt « … part » (changement de groupe).\n\nOK = retirer quand même'))return;
   b.runners=rs.map(r=>{const o=old.find(x=>norm(x.full)===norm(r.full));if(o){o.sexe=r.sexe;o.age=r.age;return o}return {id:uid(),full:r.full,prenom:prenomDe(r.full),nom:nomDe(r.full),sexe:r.sexe,age:r.age,fcrM:'',seances:{}}});

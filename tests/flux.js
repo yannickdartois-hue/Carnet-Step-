@@ -8,7 +8,7 @@ const U=process.env.URL||'http://localhost:8830/';
  /* 1. liste de classe collée + QR de démarrage */
  await prof.fill('#cl-nom','2nde 9');await prof.fill('#cl-txt','MARTIN Léa\nBERNARD Hugo\nDURAND Inès');await prof.click('[data-act="clcoller"]');await prof.waitForTimeout(200);
  ok(await prof.evaluate(()=>P.classesL['2nde 9'].eleves.length===3),'liste importée (3 élèves)');
- const classeQR=await prof.evaluate(async()=>{let t=null;window.qrPlein=(a,b,parts)=>{t=parts[0]};await qrDemarrage('2nde 9');return t});
+ const classeQR=await prof.evaluate(async()=>{let t=null;window.qrPlein=(a,b,parts)=>{t=parts[0]};await qrDemarrage('2nde 9',undefined,false,true);return t});   /* 11/12/2026 : QR d'inscription (complet) ; le QR du cours est léger */
  ok(/^SPE[01]:/.test(classeQR),'QR de démarrage produit');
  /* 2. tablette : QR de classe, code, groupe */
  const el=await ctx.newPage();watch(el);await el.goto(U);await el.waitForTimeout(400);

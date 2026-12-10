@@ -263,8 +263,8 @@ async function clePublique(){if(!crypto.subtle||DEMO)return '';
 let RQ={h:null};
 function svgQR(t){try{return STQR.svgQR(t)}catch(e){return '<p class="warn">Trop de données pour un seul QR.</p>'}}
 function morceaux(txt,max){max=max||1400;if(txt.length<=max)return [txt];const tag=Math.random().toString(36).slice(2,6),n=Math.ceil(txt.length/max),o=[];for(let i=0;i<n;i++)o.push('SPEP|'+tag+'|'+(i+1)+'/'+n+'|'+txt.slice(i*max,(i+1)*max));return o}
-function qrPlein(titre,sous,parts){const d=document.createElement('div');d.className='qr-plein';
-  d.innerHTML=`<div><h2>${titre}</h2><p>${sous}</p><div class="qr" id="qpz"></div><p class="small center" id="qpn"></p><button class="btn pri big" type="button">Fermer</button></div>`;
+function qrPlein(titre,sous,parts,apres){const d=document.createElement('div');d.className='qr-plein';
+  d.innerHTML=`<div><h2>${titre}</h2><p>${sous}</p><div class="qr" id="qpz"></div><p class="small center" id="qpn"></p>${apres||''}<button class="btn pri big" type="button">Fermer</button></div>`;
   let i=0;const z=d.querySelector('#qpz'),n=d.querySelector('#qpn');z.innerHTML=svgQR(parts[0]);if(parts.length>1)n.textContent='1 / '+parts.length+' · la tablette vise jusqu’au bout';
   const h=parts.length>1?setInterval(()=>{i=(i+1)%parts.length;z.innerHTML=svgQR(parts[i]);n.textContent=(i+1)+' / '+parts.length+' · la tablette vise jusqu’au bout'},1100):null;
   d.querySelector('.btn.pri.big').onclick=()=>{if(h)clearInterval(h);d.remove()};document.body.appendChild(d)}
@@ -279,11 +279,14 @@ const SQR={
     const v=b.dataset.sqr,i=v.lastIndexOf('|'),c=v.slice(0,i);SQR.ecrire(app,c,v.slice(i+1));document.querySelectorAll('.qr-plein,.voile').forEach(x=>{if(x.contains(b))x.remove()});rouvrir(c)},true)}
 };
 SQR.brancher('spp',c=>qrDemarrage(c),c=>{const L=P.classesL[c];if(!L)return;if(!L.cc){L.cc=EPSCode.nouvelleCle();sauver()}EPSCode.preparer({app:'spp',classe:c,cle:L.cc,titre:'Carnet step',seances:CYC[L.cy||'S'].sess.map(x=>({v:x.id,n:x.n})),qr:cj=>qrDemarrage(c,cj,true)})});
-async function qrDemarrage(c,cjForce,svgSeul){const L=P.classesL[c],k=await clePublique();if(!L.cc){L.cc=EPSCode.nouvelleCle();sauver()}
+/* 11/12/2026 : QR du cours léger par défaut (sans liste : bien plus facile à lire) ; QR d'inscription complet au choix */
+async function qrDemarrage(c,cjForce,svgSeul,complet){const L=P.classesL[c],k=await clePublique();if(!L.cc){L.cc=EPSCode.nouvelleCle();sauver()}
   const ex=L.eleves.map(n=>P.eleves[cleEleve(c,n)]||{});
-  const txt=await STQR.encoder({a:'SPE',v:1,t:'C',c,y:'S',l:L.eleves,x:ex.map(e=>e.sexe||''),g:ex.map(e=>e.age||''),u:L.lien||'',k,cc:L.cc,cj:cjForce||await EPSCode.cjDuJour('spp',c,L.cc,undefined,CYC[L.cy||'S'].sess.map(x=>String(x.id)))});
+  let q0={a:'SPE',v:1,t:'C',c,y:'S',l:L.eleves,x:ex.map(e=>e.sexe||''),g:ex.map(e=>e.age||''),u:L.lien||'',k,cc:L.cc,cj:cjForce||await EPSCode.cjDuJour('spp',c,L.cc,undefined,CYC[L.cy||'S'].sess.map(x=>String(x.id)))};if(!complet&&window.EPSCours&&EPSCours.leger)q0=EPSCours.leger(q0,['x','g']);
+  const txt=await STQR.encoder(q0);
   if(svgSeul)return svgQR(txt);
-  qrPlein('Classe '+esc(c)+' · carnet step',SQR.html('spp',c,CYC[L.cy||'S'].sess.map(x=>({v:x.id,n:x.n,c:String(x.id).toUpperCase()})))+'Appli élève : « Scanner le QR de la classe » (accueil, ou Groupe → Nouvelle liste de classe)',[txt])}
+  qrPlein('Classe '+esc(c)+' · carnet step',SQR.html('spp',c,CYC[L.cy||'S'].sess.map(x=>({v:x.id,n:x.n,c:String(x.id).toUpperCase()})))+'Appli élève : « Scanner le QR de la classe » (accueil, ou Groupe → Nouvelle liste de classe)',[txt],window.EPSCours&&EPSCours.boutonQR?EPSCours.boutonQR(c,complet):'')}
+if(window.EPSCours&&EPSCours.surQR)EPSCours.surQR((c,complet)=>qrDemarrage(c,undefined,false,complet));
 /* rappel d'archivage : des séances reçues pendant une année scolaire précédente (l'année scolaire commence le 15 août) */
 const anneeSco=ms=>{const d=new Date(ms);return d.getFullYear()-((d.getMonth()<7||(d.getMonth()===7&&d.getDate()<15))?1:0)};
 function vieilleAnnee(){if(DEMO)return null;const now=anneeSco(Date.now());let old=null;
