@@ -96,7 +96,7 @@ function sessView(){
    <label>✎ Ce que j’ai observé / ce que j’ai bien fait dans mon rôle ${txt('bl.nx',d)}</label></section>`+qrBtn;
   const blocs=s.blocks.map(bk).filter(B=>phaseOf(B)===ph);
   if(ph==='fin')return head+phases+`<section class="card thin">${AV_BILAN[s.id]?'<p class="qbilan">'+esc(AV_BILAN[s.id])+'</p>':''}<p class="small"><b>Après le retour au calme, 5 minutes :</b> chacun remplit son bilan, puis le binôme envoie la séance.</p></section>
-  ${stepsBar(s,d)}${blocs.map(B=>stepWrap(withHelp(blockView(B,s,run,d),B[0],B,s),B,s,d)).join('')}
+  ${stepsBar(s,d)}${afPlace(s,d,run)}${blocs.map(B=>stepWrap(withHelp(blockView(B,s,run,d),B[0],B,s),B,s,d)).join('')}
   ${stepWrap(withHelp(bilanView(s,run,d,t,n),'bilan',[],s),['bilan'],s,d)}${barreTour(true)}`+qrBtn;
   /* v1.32 : présence et coach sur une seule ligne repliée quand tout est normal */
   const pres1=!V.presOpen&&b.runners.length>1&&b.runners.every(r=>!((r.seances&&r.seances[s.id]||{}).st))&&!co.need&&!co.rep&&co.n;
@@ -105,7 +105,7 @@ function sessView(){
   ${co.need?'<p class="warn small center">Ton coach habituel est absent : choisis un coach remplaçant avant de commencer.</p>':''}
   ${d.ad?`<section class="card thin adapt"><p><b>Pratique adaptée</b> (avis médical, genou, dos, reprise) : step sans réhausse ou au sol, aucun saut, filière B. Tolérance de 6 pulsations autour de la zone.</p></section>`:''}
   ${repCard(s,run,d)}
-  ${stepsBar(s,d)}
+  ${stepsBar(s,d)}${afPlace(s,d,run)}
   ${blocs.map(B=>stepWrap(withHelp(blockView(B,s,run,d),B[0],B,s),B,s,d)).join('')}
   ${barreTour(true)}<button class="btn big full" data-ph="fin">Fin de séance : bilan et envoi →</button>`;
 }
@@ -122,6 +122,13 @@ const FIN=['zcalc','choix','afl1','analyse','situe'];
 const phaseOf=B=>FIN.includes(B[0])?'fin':'piste';
 function stepList(s,ph){ph=ph||(V.ph==='fin'?'fin':'piste');const L=s.blocks.map(bk).filter(B=>!RESULT.includes(B[0])&&phaseOf(B)===ph);return ph==='fin'?L.concat([['bilan']]):L}
 const oneMode=()=>DB.opts.one!=null?DB.opts.one:window.innerWidth<600;
+/* 10/12/2026 : ligne « ▶ À faire » (module commun eps-cours.js) — première étape non remplie ; le titre est lu dans sa carte après l'affichage */
+function afPlace(s,d,run){if(!window.EPSCours)return '';const L=stepList(s),i=L.findIndex(B=>!stepDone(B,d));
+  if(i<0)return EPSCours.aFaire(run.prenom,V.ph==='fin'?'tout est rempli : envoie la séance au prof (bouton en bas)':'étapes faites : passe à la fin de séance');
+  return EPSCours.aFaire(run.prenom,'Étape '+(i+1)).replace('<p class="epsc-afaire"','<p class="epsc-afaire" id="epsc-af" data-i="'+i+'"')}
+function afMaj(){const p=document.getElementById('epsc-af');if(!p)return;const i=p.dataset.i,st=document.getElementById('st-'+i);let t='';
+  if(st){const h=st.querySelector('h3')||st.querySelector('.pliet');if(h){const c=h.cloneNode(true);c.querySelectorAll('.stepn,.who,.stepok').forEach(z=>z.remove());t=c.textContent.replace(/\s+/g,' ').trim()}}
+  if(t){const b=p.querySelector('b');p.textContent='';if(b)p.appendChild(b);p.append(' Étape '+(+i+1)+' · '+t)}}
 function stepsBar(s,d){const L=stepList(s);const n=L.filter(B=>stepDone(B,d)).length;const one=oneMode();if(V.cur==null||V.cur>=L.length)V.cur=0;
   /* charte (03/12/2026) : barre compacte, une rangée de 36 px : fait = vert ✓, en cours = bleu nuit + titre, à faire = blanc */
   const cur=one?V.cur:L.findIndex(B=>!stepDone(B,d));

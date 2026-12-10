@@ -48,7 +48,8 @@ function scanner(onCode,opts){
       if(r&&r.data&&(r.data!==dernier||Date.now()-dernierT>4000)){
         dernier=r.data;dernierT=Date.now();
         try{
-          const res=await onCode(r.data);
+          /* 10/12/2026 (eps-cours.js) : outil prof, QR déjà lu et traité aujourd'hui → 2 bips graves, message bleu, groupe suivant */if(opts.continu&&window.EPSCours&&EPSCours.dejaVu(location.pathname,r.data)){EPSCours.doublon();message('= Déjà lu aujourd’hui : rien de nouveau. Groupe suivant !',null);msg.className='scan-msg dbl';timer=setTimeout(tic,160);return}
+          const res=await onCode(r.data);if(opts.continu&&window.EPSCours)EPSCours.retenir(location.pathname,r.data);
           /* déc. 2026 : une partie d'un QR en plusieurs parties n'est pas un QR lu (orange, pas de compteur) */
           if(typeof res==='string'&&res.startsWith('…')){message(res,null);msg.className='scan-msg att';timer=setTimeout(tic,160);return}
           n++;cpt.textContent=n+' lu'+(n>1?'s':'');
