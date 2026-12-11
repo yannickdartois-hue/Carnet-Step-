@@ -10,7 +10,7 @@ publics:[
 </ul>`},
 
 {t:'Commencer (premier cours)',html:`<ol>
-<li>Touche <span class="bouton">Scanner le QR de la classe</span> et vise le QR que le professeur affiche.</li>
+<li>Touche <span class="bouton">Scanner le QR de la classe</span> et vise le QR que le professeur affiche (le <b>QR d’inscription</b>, avec la liste de la classe).</li>
 <li>Choisis un <b>code secret à 4 chiffres</b> pour ton binôme et retiens-le : il sera demandé à chaque cours. Personne d’autre ne peut ouvrir votre carnet.</li>
 <li>Dans <b>Groupe</b>, choisissez vos deux noms dans la liste, fille ou garçon et votre <b>âge</b> : ils servent à calculer la FC max et vos zones. Un 3e élève seulement si le professeur le demande (élève seul, partenaire blessé).</li>
 </ol><p class="astuce">Aux cours suivants : touche le nom de ton binôme sur l’accueil, puis votre code.</p>`},
@@ -43,7 +43,7 @@ publics:[
 {id:'prof',titre:'Professeur',chapitres:[
 {t:'Mettre en place la classe',html:`<ol>
 <li>Dans l’<b>outil prof</b> (adresse …/Carnet-Step-/prof/, onglet Classes) : importez la liste Pronote (avec « Sexe » et « Né(e) le », l’âge est rempli), collez le lien de dépôt du Nuage (« Demande de fichier »).</li>
-<li>Au premier cours, affichez le <b>QR de démarrage</b> : chaque binôme le scanne sur sa tablette. Il apporte la liste, le lien (jamais affiché aux élèves) et votre clé de copie de secours.</li>
+<li>Au premier cours, affichez le <b>QR d’inscription</b> (bouton « 📋 Nouveau téléphone ? » sous le QR de démarrage) : chaque binôme le scanne sur sa tablette. Il apporte la liste, le lien (jamais affiché aux élèves) et votre clé de copie de secours.</li>
 <li>Une tablette sert à plusieurs binômes et plusieurs classes : chaque carnet est chiffré par le code de son binôme.</li></ol>`},
 {t:'Récupérer les séances',html:`<ul><li><b>QR</b> : en fin de cours, chaque binôme montre un seul QR ; outil prof → Recevoir → Scanner (la caméra reste ouverte). Les QR de l’ancien carnet sont acceptés.</li>
 <li><b>En ligne</b> : les élèves déposent leurs fichiers sur le Nuage ; téléchargez le dossier (.zip) et importez-le dans l’outil prof. Une copie de secours chiffrée de chaque carnet arrive aussi.</li></ul>`},

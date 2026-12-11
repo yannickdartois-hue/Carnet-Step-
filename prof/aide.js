@@ -1,5 +1,5 @@
 /* aide.js — mode d'emploi de l'outil prof du carnet de step (lu par eps-aide.js) */
-window.EPS_AIDE={appli:'Carnet step · Outil prof',bouton:false,pied:'Toutes les données restent sur cet appareil : pensez à la sauvegarde après chaque import.',publics:[
+window.EPS_AIDE={communsSauf:['pronote'],appli:'Carnet step · Outil prof',bouton:false,pied:'Toutes les données restent sur cet appareil : pensez à la sauvegarde après chaque import.',publics:[
 {id:'prof',titre:'Professeur',chapitres:[
 {t:'📷 QR du jour (chaque cours)',html:`<ol>
 <li>Les élèves utilisent leur téléphone : sans verrou, ils pourraient remplir chez eux des séances à l’avance. Le <b>QR du jour</b> l’empêche, sans aucun code à taper.</li>
@@ -11,7 +11,7 @@ window.EPS_AIDE={appli:'Carnet step · Outil prof',bouton:false,pied:'Toutes les
 {t:'Démarrer en 5 minutes',html:`<ol>
 <li><b>Classes</b> : importez la liste Pronote (fichier xlsx/csv, ou liste collée « NOM Prénom »). Une colonne « Sexe » remplit fille/garçon, une colonne « Né(e) le » donne l’âge (FC max).</li>
 <li>Collez le <b>lien de dépôt du Nuage</b> de la classe (« Demande de fichier – téléversement seulement »). Il n’est jamais montré aux élèves.</li>
-<li>Au premier cours, touchez <span class="bouton">QR de démarrage</span> et affichez-le : chaque binôme le scanne dans l’appli élève.</li>
+<li>Au premier cours, touchez <span class="bouton">QR de démarrage</span>, puis « 📋 Nouveau téléphone ? QR d’inscription », et affichez-le : chaque binôme le scanne dans l’appli élève.</li>
 <li>Installez l’outil sur l’écran d’accueil de l’iPad (Safari → Partager → « Sur l’écran d’accueil ») et faites une <b>sauvegarde</b> après chaque import.</li></ol>`},
 {t:'Les onglets : avant, pendant, après la séance',html:`<ul>
 <li><b>Avant</b> — Classes : listes, lien du Nuage, QR de démarrage, archivage de fin d’année.</li>
