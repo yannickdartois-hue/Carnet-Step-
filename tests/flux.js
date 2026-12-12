@@ -13,7 +13,7 @@ const U=process.env.URL||'http://localhost:8830/';
  /* 2. tablette : QR de classe, code, groupe */
  const el=await ctx.newPage();watch(el);await el.goto(U);await el.waitForTimeout(400);
  await el.evaluate(async t=>{recevoirClasse(await STQR.decoder(t))},classeQR);await el.waitForTimeout(700);
- for(const c of ['1234','1234']){await el.fill('#code',c);await el.click('[data-act="codeok"]');await el.waitForTimeout(400)}
+ for(const c of ['1234','1234']){await el.fill('#code',c);await el.waitForTimeout(900)}   /* 12/12/2026 : eps-pin.js valide tout seul au 4e chiffre (bouton « Valider » masqué) */
  ok(await el.evaluate(()=>!!G&&G.classe==='2nde 9'&&G.cfg.eleves.length===3),'groupe créé avec la liste de la classe');
  await el.selectOption('#ge0','Léa MARTIN');await el.selectOption('#ge1','Hugo BERNARD');
  await el.click('#gx0 [data-v="F"]');await el.click('#ga0 [data-v="15"]');await el.click('#gx1 [data-v="G"]');await el.click('#ga1 [data-v="16"]');
