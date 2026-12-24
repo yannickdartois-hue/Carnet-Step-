@@ -508,6 +508,20 @@ document.addEventListener('input',e=>{const el=e.target;if(!G)return;
     saveS()}
   if(el.dataset.fm!==undefined){G.runners[+el.dataset.fm].fcrM=el.value;save()}
 });
+/* 24/12/2026 : après une saisie au clavier, la page est redessinée APRÈS l'appui en cours. Avant, elle l'était pendant
+   l'appui : le bouton touché était remplacé sous le doigt et l'appui était perdu (il fallait toucher deux fois).
+   - souris : on attend que le bouton soit relâché ; - si l'élève passe à un autre champ, on attend qu'il en sorte
+   (sinon le clavier se referme) ; - les volets ouverts le restent. */
+let RA_T=0,RA_SOURIS=false;
+document.addEventListener('pointerdown',e=>{RA_SOURIS=e.pointerType==='mouse'},true);
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{RA_SOURIS=false},true));
+function rendreApres(src){clearTimeout(RA_T);RA_T=setTimeout(()=>{
+  if(!G)return;if(RA_SOURIS)return rendreApres(src);
+  const a=document.activeElement,M=$('#main');
+  if(a&&a!==src&&M&&M.contains(a)&&a.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])')){a.addEventListener('blur',()=>rendreApres(a),{once:true});return}
+  const v=M?[...M.querySelectorAll('details')].map(d=>d.open):[];
+  keepScroll(render);
+  const w=M?[...M.querySelectorAll('details')]:[];if(w.length===v.length)w.forEach((d,i)=>{if(d.open!==v[i])d.open=v[i]})},RA_SOURIS?40:0)}
 document.addEventListener('change',async e=>{const el=e.target;
   if(el.id==='chvoice'){CH.voice=el.checked;return}
   if(el.id==='optdark'){ROOT.opts.dark=el.checked;ecrireRoot();document.documentElement.dataset.theme=el.checked?'dark':'light';return}
@@ -520,7 +534,7 @@ document.addEventListener('change',async e=>{const el=e.target;
     catch(x){toast('Ce fichier n’est pas un carnet de groupe.')}
     el.value='';return}
   if(!G)return;
-  if((el.dataset.p&&V.tab==='seance')||el.dataset.fm!==undefined)keepScroll(render);
+  if((el.dataset.p&&V.tab==='seance')||el.dataset.fm!==undefined)return el.tagName==='SELECT'?keepScroll(render):rendreApres(el);
 });
 /* balayage gauche / droite pour changer d'étape (mode une étape à la fois) */
 let SW=null;document.addEventListener('touchstart',e=>{if(!G||V.tab!=='seance'||!oneMode()||e.touches.length!==1||e.target.closest('.tw,input,textarea,.stp,.reps,#modal,.strip'))return SW=null;SW={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
@@ -554,5 +568,6 @@ function chOuvrir(){V.tab='chrono'}
 function classeQR(o){if(!G||DEMO||!o||o.t!=='C'||!o.c||G.classe===o.c)return;const n=c=>String(c||'').toUpperCase().replace(/\s+/g,'');if(!G.classe||n(G.classe)===n(o.c)){G.classe=o.c;save()}else if(window.EPSCours&&EPSCours.changerClasse(G.classe,o,G.runners.map(r=>r.full||((r.prenom||'')+' '+(r.nom||''))))){G.classe=o.c;save()}}
 if(window.EPSCode)EPSCode.eleve({qrRelai:async o=>STQR.svgQR(await STQR.encoder(o)),app:'spe',qrApp:'SPE',cleObligatoire:true,scanner:v=>scannerQR(async o=>{classeQR(o);await v(o);return recevoirClasse(o)},'QR du jour','Scanne le QR affiché par le professeur : la séance s’ouvre.','Ce QR n’est pas un QR de cette appli. Demande le QR du jour à ton professeur.'),
   classe:()=>G?(G.classe||'—'):'',seance:()=>G?String(V.sid||''):'',seances:()=>G?sessOf(G.cy).map(s=>s.id):[],nom:s=>(SBY[s]||{n:s}).n,
-  ouvrir:s=>{if(!G)return;V.sid=s;V.tab='seance';V.ri=0;V.cur=0;V.ph='piste';V.presOpen=false;G.jours=G.jours||{};G.jours[today()]=s;save();render()},
+  ouvrir:s=>{if(!G)return;V.sid=s;SJ=s;SJ_B=G;SJ_CY=G.cy;   /* 24/12/2026 : le QR décide de la séance du jour : plus de bande « Tu regardes la S3 · Revenir à la S1 » */
+    V.tab='seance';V.ri=0;V.cur=0;V.ph='piste';V.presOpen=false;G.jours=G.jours||{};G.jours[today()]=s;save();render()},
   actif:()=>!!G&&['seance','moi','chrono'].includes(V.tab),libreSel:'[data-tab],[data-ph],[data-ri],[data-sess],[data-cur],[data-calc]',libre:['calc','closem','qrnav'],demo:()=>DEMO});
